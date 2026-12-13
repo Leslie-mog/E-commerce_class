@@ -1,0 +1,36 @@
+# Silver Kleen – Apache rules for the project folder.
+
+# 1. No directory listings anywhere in the project.
+Options -Indexes
+
+# 2. Friendly error pages. Uncomment and replace the path with this folder's URL path on the server,
+#    e.g. /~your.username/silver-kleen/error/404.php
+# ErrorDocument 404 /~your.username/silver-kleen/error/404.php
+# ErrorDocument 403 /~your.username/silver-kleen/error/404.php
+
+# 3. Never serve source, config, database dumps or docs directly.
+<FilesMatch "\.(sql|md|ini|log|sh|bak|env|json|lock|dist)$|^\.">
+    Require all denied
+</FilesMatch>
+
+# 4. Internal folders are only used by PHP includes, never opened in a browser.
+RedirectMatch 404 /(core|classes|controllers|database)/(?!index\.php$).+
+RedirectMatch 404 /views/(layout|partials)/(?!index\.php$).+
+RedirectMatch 404 /views/admin/_nav\.php$
+
+# 5. Uploaded media folders may only serve images and video, never scripts.
+<If "%{REQUEST_URI} =~ m#/images/#">
+    <FilesMatch "\.(php|phtml|phar|pl|py|cgi|sh)$">
+        Require all denied
+    </FilesMatch>
+    <FilesMatch "^index\.php$">
+        Require all granted
+    </FilesMatch>
+</If>
+
+# 6. Basic browser hardening.
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
